@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Resume Shortlister</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+    <div class="page-shell">
+        <header class="hero">
+            <div class="hero-content">
+                <span class="eyebrow">AI Resume Shortlist</span>
+                <h1>Smart Resume Evaluation for Recruiters</h1>
+                <p>Paste a job description, upload resumes, and get ranked candidate results powered by your LLM provider.</p>
+            </div>
+            <div class="hero-actions">
+                <form method="post" enctype="multipart/form-data" class="input-form">
+                    <div class="field-group">
+                        <label for="jd_text">Job Description</label>
+                        <textarea id="jd_text" name="jd_text" placeholder="Paste the job description here...">{{ jd_text|default('') }}</textarea>
+                    </div>
+                    <div class="field-group">
+                        <label for="resumes">Upload Resumes</label>
+                        <input id="resumes" type="file" name="resumes" multiple accept=".pdf,.txt" />
+                    </div>
+                    <button type="submit" class="primary-btn">Analyze Resumes</button>
+                </form>
+            </div>
+        </header>
+
+        <section class="guidance-panel">
+            <div class="guidance-card">
+                <h2>Recruiter screening playbook</h2>
+                <ul class="guidance-list">
+                    {% for item in screening_guidance.checklist %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            <div class="guidance-card">
+                <h3>What feedback to give</h3>
+                <ul class="guidance-list">
+                    {% for item in screening_guidance.feedback %}
+                    <li>{{ item }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </section>
+
+            </div>
+        </header>
+
+        {% if error_message %}
+        <div class="alert alert-error">{{ error_message }}</div>
+        {% endif %}
+
+        {% if results %}
+        <section class="results-section">
+            <div class="summary-cards">
+                <div class="card"><span class="card-label">Resumes Analyzed</span><strong>{{ results|length }}</strong></div>
+                <div class="card"><span class="card-label">Highly Recommended</span><strong>{{ counts.highly }}</strong></div>
+                <div class="card"><span class="card-label">Review</span><strong>{{ counts.review }}</strong></div>
+                <div class="card"><span class="card-label">Do Not Shortlist</span><strong>{{ counts.do_not }}</strong></div>
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Candidate</th>
+                            <th>Score</th>
+                            <th>Status</th>
+                            <th>Key Strengths</th>
+                            <th>Missing Skills</th>
+                            <th>Screening Notes</th>
+                            <th>Manager Feedback</th>
+                            <th>Red Flags</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in results %}
+                        <tr>
+                            <td>{{ item.candidate_name }}</td>
+                            <td>{{ item.match_score }}%</td>
+                            <td>{{ item.shortlist_status }}</td>
+                            <td>{{ item.key_strengths|join(', ') }}</td>
+                            <td>{{ item.missing_skills|join(', ') }}</td>
+                            <td>{{ item.screening_notes|join(', ') }}</td>
+                            <td>{{ item.hiring_manager_feedback|join(', ') }}</td>
+                            <td>{{ item.red_flags|join(', ') }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endif %}
+
+        <footer class="footer">
+            <p>Use environment variables in .env for provider settings.</p>
+        </footer>
+    </div>
+</body>
+</html>
